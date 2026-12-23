@@ -24,6 +24,24 @@
     }
     holder.innerHTML=links.length?links.join(''):'<span class="contact-placeholder">Add your Instagram and WhatsApp details in config.js to activate enquiries.</span>';
   }
+  function setGiftStripLinks() {
+    const holder = $('giftStripActions');
+    const phone = $('giftPhone');
+    const links = [];
+    const rawNumber = String(cfg.WHATSAPP_NUMBER || '').replace(/\\D/g, '');
+    if (rawNumber) {
+      const localDigits = rawNumber.startsWith('91') ? rawNumber.slice(2) : rawNumber;
+      const formatted = localDigits.length === 10 ? localDigits.replace(/(\\d{5})(\\d{5})/, '$1 $2') : localDigits;
+      phone.textContent = `WhatsApp: +91 ${formatted}`;
+      links.push(`<a class="button button-dark" href="https://wa.me/${rawNumber}?text=${encodeURIComponent('Hello Flauntables! I would love to enquire about custom gifting.')}" target="_blank" rel="noopener">WhatsApp <span>↗</span></a>`);
+    } else {
+      phone.textContent = 'Message us to plan your custom gift.';
+    }
+    if (cfg.INSTAGRAM_URL) {
+      links.push(`<a class="button button-dark" href="${esc(cfg.INSTAGRAM_URL)}" target="_blank" rel="noopener">Instagram <span>↗</span></a>`);
+    }
+    holder.innerHTML = links.length ? links.join('') : '<span class="contact-placeholder">Add contact details in config.js to activate enquiries.</span>';
+  }
   async function loadProducts() {
     try {
       const response=await fetch('data/products.json',{cache:'no-store'});
@@ -166,7 +184,7 @@
   }
   async function boot() {
     if(hasSupabaseConfig && window.supabase?.createClient){supabase=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {data}=await supabase.auth.getSession();adminSession=data.session;}
-    setContactLinks();initNavigation();initFilters();initOverlayClose();initAdmin();await loadProducts();
+    setContactLinks();setGiftStripLinks();initNavigation();initFilters();initOverlayClose();initAdmin();await loadProducts();
   }
   document.addEventListener('DOMContentLoaded',()=>boot().catch(err=>console.error('Flauntables initialisation error',err)));
 })();
