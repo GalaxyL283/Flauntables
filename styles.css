@@ -182,3 +182,83 @@ body{font-size:17px;line-height:1.62}
  .basket-footer>*{justify-content:center}
  .social-button{min-width:130px}
 }
+
+
+/* 23 Dec refinement: simpler nav, gifting CTA, right-aligned basket and larger type. */
+.site-header{gap:16px}
+.site-header nav{gap:clamp(16px,2.2vw,32px)}
+.site-header nav a{font-size:17px}
+.header-cta{font-size:17px;padding:11px 19px;white-space:nowrap}
+.basket-trigger{font-size:16px;padding:11px 15px;white-space:nowrap}
+.site-header .basket-trigger{margin-left:2px}
+.hero-lede{font-size:21px;line-height:1.7}
+.hero-signoff{font-size:15px}
+.announcement{font-size:13px}
+.eyebrow,.section-kicker{font-size:15px}
+.button{font-size:17px}
+.quiet-link{font-size:17px}
+.intro-inner p{font-size:20px;line-height:1.85}
+.section-heading p,.gift-strip-copy p,.contact-inner p{font-size:19px}
+.gift-phone{font-size:18px}
+.product-name{font-size:22px}
+.product-category{font-size:14px}
+.product-price{font-size:17px}
+.stock-mini,.catalogue-count,.filter-chip{font-size:14px}
+.search-box input{font-size:18px}
+.catalogue-footnote{font-size:16px}
+.value-grid h3{font-size:24px}
+.value-grid p{font-size:17px;line-height:1.65}
+.footer-links a,.admin-link,.footer-bottom{font-size:15px}
+.detail-copy p{font-size:19px}
+.detail-note{font-size:15px}
+.contact-inner small{display:none}
+
+/* Place the handwritten note outside the stationery photo instead of over it. */
+.note-bottom{left:-10%;bottom:-2%;width:27%;transform:rotate(-5deg)}
+.hero{padding-bottom:42px}
+
+/* Custom gifting sits directly above The Flauntables Feeling. */
+.gift-section{margin-bottom:0}
+.why-section{margin-top:0}
+
+/* Mobile header order keeps Your Basket at the far right. */
+@media(max-width:900px){
+ .site-header{gap:12px}
+ .site-header nav{gap:18px}
+ .site-header nav a{font-size:15px}
+ .header-cta{font-size:15px;padding:10px 14px}
+ .basket-trigger{font-size:14px;padding:10px 12px}
+ .note-bottom{left:-8%;width:30%;bottom:-2%}
+}
+@media(max-width:650px){
+ body{font-size:19px}
+ .announcement{font-size:11px}
+ .site-header{height:auto;min-height:76px;display:flex;flex-wrap:wrap;gap:7px;padding:8px 12px}
+ .brand{order:1;width:100px;height:48px}
+ .menu-toggle{order:2;margin-left:auto;font-size:25px}
+ .header-cta{order:3;font-size:13px;padding:9px 10px}
+ .basket-trigger{order:4;font-size:12px;padding:8px 9px;gap:6px}
+ .basket-trigger svg{width:18px;height:18px}
+ .site-header nav{order:5;position:static;display:none;width:100%;padding:8px 2px;gap:15px;flex-direction:row;align-items:center;overflow-x:auto;border:0}
+ .site-header nav.open{display:flex}
+ .site-header nav a{white-space:nowrap;font-size:14px}
+ .hero-lede{font-size:19px}
+ .hero-signoff{font-size:14px}
+ .eyebrow,.section-kicker{font-size:13px}
+ .button,.quiet-link{font-size:16px}
+ .intro-inner p{font-size:18px;line-height:1.78}
+ .section-heading p,.gift-strip-copy p,.contact-inner p{font-size:17px}
+ .gift-phone{font-size:16px}
+ .product-name{font-size:19px}
+ .product-category{font-size:12px}
+ .product-price{font-size:15px}
+ .stock-mini,.catalogue-count,.filter-chip{font-size:12px}
+ .search-box input{font-size:16px}
+ .value-grid h3{font-size:21px}
+ .value-grid p{font-size:16px}
+ .footer-links a,.admin-link,.footer-bottom{font-size:13px}
+ .detail-copy p{font-size:17px}
+ .detail-note{font-size:13px}
+ .note-bottom{left:-13%;bottom:-1%;width:31%;transform:rotate(-4deg)}
+ .hero{padding-bottom:46px}
+}
