@@ -44,7 +44,7 @@
   }
   async function loadProducts() {
     try {
-      const response=await fetch('data/products.json',{cache:'no-store'});
+      const response=await fetch('products.json',{cache:'no-store'});
       if(!response.ok) throw new Error('Could not load catalogue data');
       products=await response.json();
     } catch(error) { console.error(error); products=[]; }
@@ -167,7 +167,7 @@
     if(!supabase||!adminSession){setNotice('Supabase admin access is required.');return;}
     setNotice('Importing the 59 bundled catalogue entries…');
     try {
-      const response=await fetch('data/products.json');const seed=await response.json();
+      const response=await fetch('products.json');const seed=await response.json();
       const {error}=await supabase.from('flauntables_products').upsert(seed.map(p=>({...p,is_active:true})),{onConflict:'slug',ignoreDuplicates:true});
       if(error)throw error;await refreshAdminProducts();setNotice('Catalogue import complete. Existing edited items were left unchanged.');
     } catch(err){setNotice(adminErrorText(err));}
