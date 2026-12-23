@@ -7,17 +7,17 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223e"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="styles.css?v=20261223f"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script><script defer src="app.js?v=20261223e"></script>
 </head>
 <body>
   <div class="announcement"><span>✳</span> A little more lovely, one detail at a time <span>✳</span> Curated in Bangalore</div>
   <header class="site-header">
-    <a class="brand" href="index.html#home" aria-label="Flauntables home"><img src="flauntables-logo.webp" alt="Flauntables — Flaunt the Fabulous in Every Detail"></a>
+    <a class="brand" href="#home" aria-label="Flauntables home"><img src="flauntables-logo.webp" alt="Flauntables — Flaunt the Fabulous in Every Detail"></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav id="mainNav" aria-label="Main navigation"><a href="index.html#home">Home</a><a href="catalogue.html">The Catalogue</a><a href="index.html#gifting">Custom gifting</a><a href="index.html#about">Our story</a></nav>
+    <nav id="mainNav" aria-label="Main navigation"><a href="#home">Home</a><a href="catalogue.html">The Catalogue</a><a href="#about">Our story</a></nav>
+    <a class="header-cta" href="#gifting">Custom gifting <span>↗</span></a>
     <button class="basket-trigger" id="openBasket" type="button" aria-label="Open Your Basket"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 10h16l-1.5 13h-13L6 10Z"/><path d="M10 10l4-6 4 6M10 14v5M14 14v5M18 14v5"/></svg><span>Your Basket</span><span class="basket-count" id="basketCount">0</span></button>
-    <a class="header-cta" href="index.html#contact">Let's connect <span>↗</span></a>
   </header>
   <main>
     <section class="hero section-wrap" id="home">
@@ -39,15 +39,16 @@
       <div class="gift-strip-copy"><div class="section-kicker">PERSONALISED FOR YOUR OCCASION</div><h2>Custom <em>gifting.</em></h2><p>Thoughtful bundles, birthday favours and little gifts made your way.</p><div class="gift-phone" id="giftPhone">WhatsApp: add your number in config.js</div></div>
       <div class="gift-strip-actions" id="giftStripActions"><span class="contact-placeholder">Contact links are being prepared…</span></div>
     </div></section>
+    <section class="why-section section-wrap"><div class="section-kicker">THE FLAUNTABLES FEELING</div><h2>For all the things that make<br><em>ordinary days special.</em></h2>
+      <div class="value-grid"><article><span class="value-icon">✿</span><h3>Cute, curated finds</h3><p>Little details picked to bring a bit of joy to your everyday.</p></article><article><span class="value-icon">♡</span><h3>Thoughtful gifting</h3><p>Personalised bundles and return favours for your special moments.</p></article><article><span class="value-icon">⌂</span><h3>Bangalore based</h3><p>A local little destination for stationery lovers and thoughtful gifters.</p></article></div>
+    </section>
     <section class="intro-section" id="about"><div class="intro-inner">
       <div class="section-kicker">A NOTE FROM US</div><h2>Welcome to <em>Flauntables.</em></h2>
       <p>Welcome to <strong>Flauntables</strong>, your Bangalore-based destination for cute, curated stationery and thoughtful gifting! Whether you are looking to brighten up your daily desk setup with aesthetic washi tapes, highlighters, sticky notes, diaries, pens, and adorable erasers and sharpeners, or need handy pouches, bags, and keychains, we have everything you need to add a little extra charm to your everyday routine. Beyond our daily essentials, we specialize in creating custom stationery gift sets tailored for every occasion—from birthday party return favors to special events and personalized gifting. Based right here in Bangalore, we love helping you find pieces worth showing off. Ready to curate your own bundle or place an order? Simply send us a DM on Instagram or reach out on WhatsApp to get started!</p>
       <div class="intro-flourish">✳ &nbsp; little details, lovely feelings &nbsp; ✳</div>
     </div></section>
-    <section class="why-section section-wrap"><div class="section-kicker">THE FLAUNTABLES FEELING</div><h2>For all the things that make<br><em>ordinary days special.</em></h2>
-      <div class="value-grid"><article><span class="value-icon">✿</span><h3>Cute, curated finds</h3><p>Little details picked to bring a bit of joy to your everyday.</p></article><article><span class="value-icon">♡</span><h3>Thoughtful gifting</h3><p>Personalised bundles and return favours for your special moments.</p></article><article><span class="value-icon">⌂</span><h3>Bangalore based</h3><p>A local little destination for stationery lovers and thoughtful gifters.</p></article></div>
-    </section>
-    <section class="contact-section" id="contact"><div class="contact-inner"><div class="section-kicker">LET'S MAKE IT HAPPEN</div><h2>Your next little favourite<br>is just a <em>hello away.</em></h2><p>Have a product question, want to check availability or dream up a custom gift set? We'd love to hear from you.</p><div class="contact-actions" id="contactActions"></div><small>Contact buttons become active once your Instagram and WhatsApp links are added in <code>config.js</code>.</small></div></section>
+
+    <section class="contact-section" id="contact"><div class="contact-inner"><div class="section-kicker">LET'S MAKE IT HAPPEN</div><h2>Your next little favourite<br>is just a <em>hello away.</em></h2><p>Have a product question, want to check availability or dream up a custom gift set? We'd love to hear from you.</p><div class="contact-actions" id="contactActions"></div></div></section>
   </main>
   <footer class="site-footer"><div class="footer-brand"><img src="flauntables-logo.webp" alt="Flauntables logo"><span>Little things. Lovely details.</span></div>
     <div class="footer-links"><a href="catalogue.html">Catalogue</a><a href="#gifting">Custom gifting</a><a href="#about">Our story</a><button class="admin-link" id="openAdmin">Admin access</button></div>
