@@ -150,8 +150,8 @@
   }
   function renderBasket() {
     updateBasketCount();
-    const items=$('basketItems'),empty=$('basketEmpty'),enquiry=$('basketWhatsapp'),clear=$('clearBasket');
-    if(!items||!empty||!enquiry||!clear) return;
+    const items=$('basketItems'),summary=$('basketSummary'),empty=$('basketEmpty'),enquiry=$('basketWhatsapp'),clear=$('clearBasket');
+    if(!items||!summary||!empty||!enquiry||!clear) return;
     empty.hidden=basket.length>0;
     items.innerHTML=basket.map(item=>
       '<article class="basket-row"><img src="'+esc(item.image_url||'')+'" alt="'+esc(item.name||'Flauntables find')+'">' +
@@ -159,10 +159,25 @@
       '<div class="basket-quantity"><button type="button" data-basket-action="decrease" data-basket-slug="'+esc(item.slug)+'" aria-label="Decrease quantity">−</button><span>'+Number(item.quantity)+'</span><button type="button" data-basket-action="increase" data-basket-slug="'+esc(item.slug)+'" aria-label="Increase quantity">+</button></div></div>' +
       '<button class="basket-remove" type="button" data-basket-action="remove" data-basket-slug="'+esc(item.slug)+'">Remove</button></article>'
     ).join('');
+    const unitCount=basket.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+    const pricedItems=basket.filter(item=>item.price!==null&&item.price!==undefined&&item.price!==''&&Number.isFinite(Number(item.price)));
+    const unknownQuantity=basket.filter(item=>!(item.price!==null&&item.price!==undefined&&item.price!==''&&Number.isFinite(Number(item.price)))).reduce((sum,item)=>sum+Number(item.quantity||0),0);
+    const knownSubtotal=pricedItems.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity||0),0);
+    const allPricesKnown=basket.length>0&&pricedItems.length===basket.length;
+    summary.hidden=basket.length===0;
+    if(basket.length) {
+      const totalText=allPricesKnown?money(knownSubtotal):pricedItems.length?money(knownSubtotal)+'*':'Awaiting prices';
+      const noteText=allPricesKnown
+        ? 'Estimate only — final prices are confirmed by the Flauntables team.'
+        : pricedItems.length
+          ? '*Priced items only. '+unknownQuantity+' '+(unknownQuantity===1?'item has':'items have')+' a price pending confirmation.'
+          : 'Pricing and availability will be confirmed by the Flauntables team.';
+      summary.innerHTML='<div class="basket-summary-main"><span class="basket-summary-count">'+unitCount+' '+(unitCount===1?'item':'items')+' · '+basket.length+' '+(basket.length===1?'product':'products')+'</span><span class="basket-summary-label">Estimated subtotal</span></div><strong class="basket-summary-total">'+esc(totalText)+'</strong><p class="basket-summary-note">'+esc(noteText)+'</p>';
+    } else summary.innerHTML='';
     const number=String(cfg.WHATSAPP_NUMBER||'').replace(/\D/g,'');
     const message=['Hello Flauntables! I would like to enquire about these items:']
       .concat(basket.map(item=>'• '+item.name+' × '+item.quantity+' — '+money(item.price)+' each'))
-      .concat(['','Please confirm availability, final prices and delivery details. Thank you!']).join('\n');
+      .concat(['','','My details:','Name: ','Delivery area: ','Special notes: ','','Please confirm availability, final prices and delivery details. Thank you!']).join('\n');
     if(number&&basket.length) {
       enquiry.href='https://wa.me/'+number+'?text='+encodeURIComponent(message);
       enquiry.classList.remove('is-disabled');enquiry.removeAttribute('aria-disabled');
@@ -211,9 +226,20 @@
     $('year').textContent=new Date().getFullYear();
   }
   function initOverlayClose() {
-    const overlayMap={product:'productOverlay',basket:'basketOverlay',login:'adminLoginOverlay',admin:'adminOverlay',editor:'editorOverlay'};
+    const overlayMap={product:'productOverlay',basket:'basketOverlay',login:'adminLoginOverlay',admin:'adminOverlay',editor:'editorOverlay','order-guide':'orderGuideOverlay'};
     document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>hideOverlay(overlayMap[el.dataset.close]||'editorOverlay')));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){Object.values(overlayMap).forEach(hideOverlay);}});
+  }
+  function initOrderGuide() {
+    const overlay=$('orderGuideOverlay');
+    if(!overlay) return;
+    const start=$('orderGuideStart');
+    if(start) start.addEventListener('click',()=>hideOverlay('orderGuideOverlay'));
+    try {
+      if(window.sessionStorage.getItem('flauntables-order-guide-seen')==='1') return;
+      window.sessionStorage.setItem('flauntables-order-guide-seen','1');
+    } catch(error) { /* The guide remains usable when browser storage is unavailable. */ }
+    window.setTimeout(()=>showOverlay('orderGuideOverlay'),220);
   }
   function adminErrorText(error) { return error?.message || 'Something went wrong. Please try again.'; }
   async function isCurrentUserAdmin() {
@@ -304,6 +330,7 @@
     }
     if(hasSupabaseConfig && window.supabase?.createClient){supabase=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {data}=await supabase.auth.getSession();adminSession=data.session;}
     loadBasket();setContactLinks();setGiftStripLinks();initNavigation();initFilters();initOverlayClose();initBasket();initAdmin();await loadProducts();
+    initOrderGuide();
   }
   document.addEventListener('DOMContentLoaded',()=>boot().catch(err=>console.error('Flauntables initialisation error',err)));
 })();
