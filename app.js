@@ -6,6 +6,7 @@
   let supabase = null, products = [], currentFilter = 'All', currentSearch = '', activeProduct = null;
   let adminSession = null, pendingImage = null, editorOriginalImage = '';
   let basket = [];
+  let heroSlideInterval = null;
   const categories = ['Paper & journals','Pens & highlighters','Washi & stickers','Pouches & bags','Cute accessories','Keychains & charms','Desk accessories','More to adore'];
   const hasSupabaseConfig = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && !String(cfg.SUPABASE_URL).includes('YOUR_') && !String(cfg.SUPABASE_ANON_KEY).includes('YOUR_'));
 
@@ -27,7 +28,7 @@
     const text=message||'Hello Flauntables! I would love to know more about your catalogue.';
     const url='https://wa.me/'+number+'?text='+encodeURIComponent(text);
     return '<a class="button social-button whatsapp-button" target="_blank" rel="noopener" href="'+url+'" aria-label="Chat with Flauntables on WhatsApp">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 11.8a8.1 8.1 0 0 1-11.9 7.1L4 20l1.1-4a8.1 8.1 0 1 1 15-4.2Z"/><path d="M9 8.2c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .7.5.9 1.3 1.6 2.2 2.1.3.2.5.2.7-.1l.7-.8c.2-.2.4-.2.7-.1l1.5.7c.3.1.4.3.4.5 0 .3-.2 1.1-.8 1.5-.5.4-1.2.6-1.9.4-1-.2-2.2-.8-3.6-2-1.2-1.1-2-2.4-2.3-3.4-.3-.9 0-1.7.4-2.3Z"/></svg>WhatsApp <span>↗</span></a>';
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.02 2.1a9.7 9.7 0 0 0-8.3 14.7L2.4 21.6l4.95-1.3a9.7 9.7 0 1 0 4.67-18.2Z"/><path d="M8.15 7.15c-.27 0-.57.04-.84.35-.27.3-1.06 1.03-1.06 2.5 0 1.48 1.09 2.9 1.24 3.1.15.2 2.14 3.42 5.28 4.53 2.61.92 3.15.74 3.72.68.57-.06 1.83-.75 2.09-1.47.26-.73.26-1.35.18-1.48-.08-.13-.28-.2-.6-.36-.31-.15-1.83-.9-2.12-1-.28-.1-.49-.15-.69.16-.21.31-.8 1- .98 1.21-.18.2-.36.23-.67.08-.31-.15-1.31-.48-2.5-1.52-.92-.82-1.55-1.83-1.73-2.14-.18-.31-.02-.48.14-.63.14-.14.31-.36.46-.54.15-.18.2-.31.31-.52.1-.2.05-.39-.03-.54-.08-.15-.69-1.68-.95-2.3-.25-.6-.5-.52-.69-.53-.18-.01-.39-.01-.59-.01Z"/></svg>WhatsApp <span>↗</span></a>';
   }
   function setContactLinks() {
     const holder=$('contactActions');
@@ -48,6 +49,40 @@
     const links=[instagramButton(),whatsappButton('Hello Flauntables! I would love to enquire about custom gifting.')].filter(Boolean);
     holder.innerHTML=links.length?links.join(''):'<span class="contact-placeholder">Add contact details in config.js to activate enquiries.</span>';
   }
+  function initHeroSlideshow() {
+    const main=$('heroImageMain');
+    const small=$('heroImageSmall');
+    if(!main||!small||heroSlideInterval) return;
+    const available=[...new Map(products.filter(p=>p.image_url).map(p=>[p.image_url,p])).values()];
+    if(available.length<2) return;
+    let previous=[main.getAttribute('src'),small.getAttribute('src')];
+    function pickPair() {
+      let pool=available.filter(p=>!previous.includes(p.image_url));
+      if(pool.length<2) pool=available.slice();
+      const picked=[];
+      while(picked.length<2&&pool.length){
+        const index=Math.floor(Math.random()*pool.length);
+        picked.push(pool.splice(index,1)[0]);
+      }
+      if(picked.length<2) return;
+      const swap=(image,product)=>{
+        if(image.getAttribute('src')===product.image_url) return;
+        image.classList.add('hero-image-fade');
+        const preload=new Image();
+        preload.onload=()=>{
+          image.src=product.image_url;
+          image.alt=product.name||'Flauntables stationery';
+          requestAnimationFrame(()=>image.classList.remove('hero-image-fade'));
+        };
+        preload.onerror=()=>image.classList.remove('hero-image-fade');
+        preload.src=product.image_url;
+      };
+      swap(main,picked[0]);
+      swap(small,picked[1]);
+      previous=picked.map(p=>p.image_url);
+    }
+    heroSlideInterval=window.setInterval(pickPair,60000);
+  }
   async function loadProducts() {
     try {
       const response=await fetch('products.json',{cache:'no-store'});
@@ -62,6 +97,7 @@
       } catch(error) { console.warn('Using bundled catalogue until Supabase is set up:',error.message); }
     }
     renderProducts();
+    initHeroSlideshow();
   }
   function filteredProducts() {
     return products.filter(p=>{
