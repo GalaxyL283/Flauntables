@@ -279,3 +279,37 @@ body{font-size:17px;line-height:1.62}
 
 /* Base font size increased by 3px from the previous 17px setting. */
 body{font-size:20px}
+
+
+/* Compact home refinement: rotate first-screen catalogue imagery every minute. */
+.hero-photo img{transition:opacity .35s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.hero-photo img.hero-image-fade{opacity:.18;transform:scale(1.025)}
+.note-bottom{left:-4%;bottom:-3%;width:27%;transform:rotate(-5deg)}
+.hero{min-height:335px;padding-top:14px;padding-bottom:24px;gap:24px}
+.hero-art{height:295px}
+.hero-signoff{margin-top:17px}
+.gift-strip{min-height:135px;padding-top:16px;padding-bottom:16px;gap:24px}
+.gift-strip-copy h2{margin:5px 0}
+.gift-strip-copy p{margin-bottom:5px}
+.why-section{padding-top:40px;padding-bottom:42px}
+.why-section h2{margin-top:8px;margin-bottom:22px}
+.value-grid article{padding:19px 17px 16px}
+.intro-section{padding:38px 22px 36px}
+.intro-inner{max-width:940px}
+.intro-inner p{line-height:1.68}
+.site-footer{padding-top:26px}
+@media(max-width:900px){
+ .hero{min-height:325px;padding-top:12px;padding-bottom:20px}
+ .hero-art{height:275px}
+ .note-bottom{left:-3%;bottom:-3%;width:27%}
+ .gift-strip{min-height:128px;padding-top:15px;padding-bottom:15px}
+}
+@media(max-width:650px){
+ .hero{padding-top:24px;padding-bottom:17px;gap:5px}
+ .hero-art{height:250px}
+ .note-bottom{left:-2%;bottom:-2%;width:27%;transform:rotate(-4deg)}
+ .gift-strip{padding-top:22px;padding-bottom:22px;gap:14px}
+ .why-section{padding-top:34px;padding-bottom:36px}
+ .why-section h2{margin-bottom:18px}
+ .intro-section{padding:32px 18px}
+}
