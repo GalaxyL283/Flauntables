@@ -262,3 +262,16 @@ body{font-size:17px;line-height:1.62}
  .note-bottom{left:-13%;bottom:-1%;width:31%;transform:rotate(-4deg)}
  .hero{padding-bottom:46px}
 }
+
+
+/* Final layout tuning requested for the home header and hero note. */
+.note-bottom{left:-12%;bottom:-3%;width:28%;transform:rotate(-5deg)}
+.site-header .basket-trigger{margin-left:8px}
+@media(max-width:900px){
+ .note-bottom{left:-12%;width:28%;bottom:-3%}
+}
+@media(max-width:650px){
+ .note-bottom{left:-10%;width:28%;bottom:-2%}
+ .site-header .header-cta{order:3}
+ .site-header .basket-trigger{order:4;margin-left:0}
+}
