@@ -116,19 +116,27 @@
     grid.innerHTML=list.map(p=>{
       const img=p.image_url || ''; const name=p.name || 'A lovely little find'; const status=p.stock_status||'check';
       return '<article class="product-card" tabindex="0" role="button" data-product="'+esc(p.slug)+'" aria-label="View '+esc(name)+'">' +
-        '<div class="product-image"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(name)+'"><span class="card-view">VIEW THE DETAILS&nbsp; ↗</span></div>' +
+        '<div class="product-image"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(name)+'"><button class="card-basket-button" type="button" data-quick-add="'+esc(p.slug)+'" aria-label="Add '+esc(name)+' to basket" title="Add to basket" '+(status==='sold_out'?'disabled':'')+'><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 10h18l-1.7 14H6.7L5 10Z"/><path d="M10 10l4-6 4 6"/></svg></button><span class="card-view">VIEW THE DETAILS&nbsp; ↗</span></div>' +
         '<div class="product-meta"><div class="product-category">'+esc(p.category||'Flauntables find')+'</div><div class="product-name">'+esc(name)+'</div><div class="product-bottom"><span class="product-price">'+esc(money(p.price))+'</span><span class="stock-mini '+(status==='sold_out'?'sold':'')+'">'+esc(status==='sold_out'?'Sold out':status==='available'?'Available':'Details soon')+'</span></div></div></article>';
     }).join('');
     grid.querySelectorAll('[data-product]').forEach(card=>{
       const open=()=>openProduct(card.dataset.product);
-      card.addEventListener('click',open);
-      card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+      card.addEventListener('click',event=>{if(event.target.closest('[data-quick-add]'))return;open();});
+      card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('[data-quick-add]'))return;e.preventDefault();open();}});
     });
+    grid.querySelectorAll('[data-quick-add]').forEach(button=>button.addEventListener('click',event=>{
+      event.preventDefault();event.stopPropagation();
+      const product=products.find(p=>p.slug===button.dataset.quickAdd);
+      if(product&&product.stock_status!=='sold_out') { addToBasket(product); toast((product.name||'Item')+' added to your basket.'); }
+    }));
+    updateCatalogueBackToTop(list.length);
   }
   function openProduct(slug) {
     const p=products.find(x=>x.slug===slug); if(!p)return; activeProduct=p;
     $('detailImage').src=p.image_url||''; $('detailImage').alt=p.name||'Flauntables product'; $('detailCategory').textContent=p.category||'FLAUNTABLES FIND'; $('detailName').textContent=p.name||'A lovely little find'; $('detailPrice').textContent=money(p.price); $('detailDescription').textContent=p.description||'Product details will be added soon.';
     const status=$('detailStatus');status.textContent=statusLabel(p.stock_status);status.className='detail-status'+(p.stock_status==='sold_out'?' sold':'');
+    const addButton=$('addToBasketBtn');
+    if(addButton) addButton.disabled=p.stock_status==='sold_out';
     showOverlay('productOverlay');
   }
   const basketStorageKey='flauntables-basket-v1';
@@ -213,6 +221,24 @@
     });
     const clear=$('clearBasket');
     if(clear) clear.addEventListener('click',()=>{basket=[];persistBasket();});
+  }
+  function updateCatalogueBackToTop(filteredCount) {
+    const button=$('catalogueBackToTop');
+    if(!button) return;
+    const count=Number.isFinite(filteredCount)?filteredCount:filteredProducts().length;
+    button.dataset.hasLongList=count>=10?'1':'0';
+    button.hidden=count<10||window.scrollY<420;
+  }
+  function initCatalogueBackToTop() {
+    const button=$('catalogueBackToTop');
+    if(!button) return;
+    button.addEventListener('click',()=>document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth',block:'start'}));
+    let ticking=false;
+    window.addEventListener('scroll',()=>{
+      if(ticking)return;ticking=true;
+      window.requestAnimationFrame(()=>{updateCatalogueBackToTop();ticking=false;});
+    },{passive:true});
+    updateCatalogueBackToTop();
   }
   function initFilters() {
     const filters=$('categoryFilters'),search=$('searchInput');
@@ -329,7 +355,7 @@
       window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
     }
     if(hasSupabaseConfig && window.supabase?.createClient){supabase=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {data}=await supabase.auth.getSession();adminSession=data.session;}
-    loadBasket();setContactLinks();setGiftStripLinks();initNavigation();initFilters();initOverlayClose();initBasket();initAdmin();await loadProducts();
+    loadBasket();setContactLinks();setGiftStripLinks();initNavigation();initFilters();initCatalogueBackToTop();initOverlayClose();initBasket();initAdmin();await loadProducts();
     initOrderGuide();
   }
   document.addEventListener('DOMContentLoaded',()=>boot().catch(err=>console.error('Flauntables initialisation error',err)));
