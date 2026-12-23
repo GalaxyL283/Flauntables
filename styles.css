@@ -275,3 +275,7 @@ body{font-size:17px;line-height:1.62}
  .site-header .header-cta{order:3}
  .site-header .basket-trigger{order:4;margin-left:0}
 }
+
+
+/* Base font size increased by 3px from the previous 17px setting. */
+body{font-size:20px}
