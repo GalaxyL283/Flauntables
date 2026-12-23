@@ -94,3 +94,21 @@ body{font-size:17px;line-height:1.62}
  .value-grid p{font-size:13px}
  .contact-inner p{font-size:15px}
 }
+
+
+/* Final homepage composition: keep gifting visible within the opening screen. */
+.hero{min-height:380px;padding-top:20px;padding-bottom:22px;gap:26px}
+.hero-art{height:330px}
+.hero-signoff{margin-top:22px}
+.gift-strip{min-height:155px;padding-top:20px;padding-bottom:20px}
+.gift-strip-copy p{margin-bottom:6px}
+@media(max-width:900px){
+ .hero{min-height:360px;padding-top:18px;padding-bottom:18px}
+ .hero-art{height:300px}
+}
+@media(max-width:650px){
+ .hero{min-height:0;padding-top:32px;padding-bottom:22px;gap:6px}
+ .hero-art{height:270px}
+ .hero-signoff{margin-top:20px}
+ .gift-strip{padding-top:25px;padding-bottom:25px}
+}
