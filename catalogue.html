@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff"><meta name="description" content="Explore the Flauntables catalogue of cute, curated stationery and thoughtful gifts in Bangalore.">
+  <title>The Catalogue — Flauntables</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261223d"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="app.js?v=20261223d"></script>
+</head>
+<body class="catalogue-page">
+  <div class="announcement"><span>✳</span> A little more lovely, one detail at a time <span>✳</span> Curated in Bangalore</div>
+  <header class="site-header">
+    <a class="brand" href="index.html#home" aria-label="Flauntables home"><img src="flauntables-logo.webp" alt="Flauntables — Flaunt the Fabulous in Every Detail"></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav" aria-label="Main navigation"><a href="index.html#home">Home</a><a href="catalogue.html">The Catalogue</a><a href="index.html#gifting">Custom gifting</a><a href="index.html#about">Our story</a></nav>
+    <button class="basket-trigger" id="openBasket" type="button" aria-label="Open Your Basket"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 10h16l-1.5 13h-13L6 10Z"/><path d="M10 10l4-6 4 6M10 14v5M14 14v5M18 14v5"/></svg><span>Your Basket</span><span class="basket-count" id="basketCount">0</span></button>
+    <a class="header-cta" href="index.html#contact">Let's connect <span>↗</span></a>
+  </header>
+  <main>
+<section class="catalogue-section section-wrap" id="catalogue">
+      <div class="section-heading"><div><div class="section-kicker">THE FLAUNTABLES EDIT</div><h2>The <em>Catalogue.</em></h2><p>Explore stationery, desk favourites and little gifts worth showing off.</p></div><div class="catalogue-count" id="catalogueCount">59 lovely finds</div></div>
+      <div class="catalogue-controls"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search your next little find..." aria-label="Search products"></label>
+        <div class="filter-row" id="categoryFilters" aria-label="Filter by category">
+          <button class="filter-chip active" data-filter="All">All finds</button><button class="filter-chip" data-filter="Paper & journals">Paper & journals</button><button class="filter-chip" data-filter="Pens & highlighters">Pens & highlighters</button><button class="filter-chip" data-filter="Washi & stickers">Washi & stickers</button><button class="filter-chip" data-filter="Pouches & bags">Pouches & bags</button><button class="filter-chip" data-filter="Cute accessories">Cute accessories</button><button class="filter-chip" data-filter="Keychains & charms">Keychains & charms</button><button class="filter-chip" data-filter="Desk accessories">Desk accessories</button>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid" aria-live="polite"><div class="loading-state">Arranging the little lovely things…</div></div>
+      <div class="catalogue-footnote">Every item has its own story. Select a find to see its details.</div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-brand"><img src="flauntables-logo.webp" alt="Flauntables logo"><span>Little things. Lovely details.</span></div>
+    <div class="footer-links"><a href="catalogue.html">Catalogue</a><a href="index.html#gifting">Custom gifting</a><a href="index.html#about">Our story</a><button class="admin-link" id="openAdmin">Admin access</button></div>
+    <div class="footer-bottom"><span>© <span id="year"></span> Flauntables. Made with a little extra love.</span><a href="index.html#home">Back to top ↑</a></div>
+  </footer>
+
+
+  <div class="overlay" id="productOverlay" aria-hidden="true"><div class="overlay-scrim" data-close="product"></div><section class="product-dialog" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button class="close-button" data-close="product" aria-label="Close product details">×</button><div class="detail-image-wrap"><img id="detailImage" src="" alt=""><span class="detail-status" id="detailStatus"></span></div>
+    <div class="detail-copy"><div class="section-kicker" id="detailCategory"></div><h2 id="detailName">A lovely little find</h2><div class="detail-price" id="detailPrice">Price to be added</div><p id="detailDescription">Product details will be added soon.</p><div class="detail-note">Availability and pricing are confirmed by the Flauntables team.</div><button class="button button-dark" id="addToBasketBtn" type="button">Enquire about this item <span>↗</span></button></div>
+  </section></div>
+
+
+  <div class="overlay" id="basketOverlay" aria-hidden="true">
+    <div class="overlay-scrim" data-close="basket"></div>
+    <section class="basket-dialog" role="dialog" aria-modal="true" aria-labelledby="basketTitle">
+      <button class="close-button" data-close="basket" aria-label="Close basket">×</button>
+      <div class="basket-heading"><div class="basket-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22l-2 16H7L5 12Z"/><path d="M11 12l5-8 5 8M11 17v6M16 17v6M21 17v6"/></svg></div><div><div class="section-kicker">YOUR LITTLE SELECTION</div><h2 id="basketTitle">Your Basket</h2><p>Keep your favourites together before sending us an enquiry.</p></div></div>
+      <div class="basket-empty" id="basketEmpty">Your basket is waiting for a little something lovely.</div>
+      <div class="basket-items" id="basketItems"></div>
+      <div class="basket-footer"><button class="basket-clear" id="clearBasket" type="button">Clear basket</button><a class="button button-dark basket-enquiry" id="basketWhatsapp" href="#" target="_blank" rel="noopener">Enquire on WhatsApp <span>↗</span></a></div>
+      <p class="basket-footnote">This is an enquiry basket, not a payment checkout. Flauntables will confirm prices and availability with you.</p>
+    </section>
+  </div>
+  <div class="overlay" id="adminLoginOverlay" aria-hidden="true"><div class="overlay-scrim" data-close="login"></div><section class="admin-login dialog-card" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <button class="close-button" data-close="login" aria-label="Close admin login">×</button><div class="admin-mark">✿</div><div class="section-kicker">RESTRICTED AREA</div><h2 id="adminLoginTitle">Welcome back, <em>admin.</em></h2><p class="admin-explain">Sign in to manage Flauntables products and availability. Customers can browse the catalogue without an account.</p>
+    <form id="adminLoginForm"><label>Email address<input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label>Password<input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Your admin password"></label><button class="button button-dark full-button" type="submit">Sign in to admin <span>↗</span></button><div class="form-message" id="loginMessage" role="status"></div></form>
+  </section></div>
+
+  <div class="overlay admin-workspace-overlay" id="adminOverlay" aria-hidden="true"><div class="overlay-scrim" data-close="admin"></div><section class="admin-workspace" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <header class="admin-topbar"><div><div class="section-kicker">FLAUNTABLES CONTROL ROOM</div><h2 id="adminTitle">Your catalogue, <em>your way.</em></h2></div><div class="admin-top-actions"><button class="outline-button" id="signOutAdmin">Sign out</button><button class="close-button inline-close" data-close="admin" aria-label="Close admin workspace">×</button></div></header>
+    <div class="admin-summary" id="adminSummary"></div><div class="admin-toolbar"><div><h3>Manage products</h3><p>Update names, pricing, descriptions and availability.</p></div><div class="admin-toolbar-actions"><button class="outline-button" id="importCatalogue">Import catalogue photos</button><button class="button button-dark" id="addProduct">+ Add a product</button></div></div>
+    <div class="admin-notice" id="adminNotice" role="status"></div><div class="admin-product-list" id="adminProductList"></div>
+    <div class="admin-access-card"><div><h3>Give another admin access</h3><p>Create their user in Supabase Authentication first, then enter their User UID here.</p></div><form id="grantAdminForm"><input id="newAdminUid" type="text" placeholder="Supabase Auth User UID" required><button class="outline-button" type="submit">Grant admin access</button></form></div>
+    <div class="admin-footnote">Only approved admin accounts can change catalogue content. Keep your Supabase service-role key private and never add it to this website.</div>
+  </section></div>
+
+  <div class="overlay" id="editorOverlay" aria-hidden="true"><div class="overlay-scrim" data-close="editor"></div><section class="editor-dialog dialog-card" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <button class="close-button" data-close="editor" aria-label="Close editor">×</button><div class="section-kicker">CATALOGUE EDITOR</div><h2 id="editorTitle">Edit a <em>little find.</em></h2>
+    <form id="productEditorForm"><input id="editSlug" type="hidden"><label>Product name<input id="editName" type="text" required maxlength="90"></label>
+      <label>Category<select id="editCategory"><option>Paper & journals</option><option>Pens & highlighters</option><option>Washi & stickers</option><option>Pouches & bags</option><option>Cute accessories</option><option>Keychains & charms</option><option>Desk accessories</option><option>More to adore</option></select></label>
+      <div class="form-two"><label>Price (₹)<input id="editPrice" type="number" min="0" step="0.01" placeholder="Leave blank until confirmed"></label><label>Availability<select id="editStatus"><option value="check">Check availability</option><option value="available">Available</option><option value="sold_out">Sold out</option></select></label></div>
+      <label>Description<textarea id="editDescription" rows="4" maxlength="500" placeholder="Add 2–3 lovely lines about this item..."></textarea></label><label>Replace product photo <input id="editImage" type="file" accept="image/*"></label><div class="editor-preview" id="editorPreview"></div>
+      <div class="editor-actions"><button class="outline-button" type="button" data-close="editor">Cancel</button><button class="button button-dark" type="submit">Save product <span>✓</span></button></div><div class="form-message" id="editorMessage" role="status"></div>
+    </form>
+  </section></div>
+  <div class="overlay" id="basketOverlay" aria-hidden="true">
+    <div class="overlay-scrim" data-close="basket"></div>
+    <section class="basket-dialog" role="dialog" aria-modal="true" aria-labelledby="basketTitle">
+      <button class="close-button" data-close="basket" aria-label="Close basket">×</button>
+      <div class="basket-heading"><div class="basket-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22l-2 16H7L5 12Z"/><path d="M11 12l5-8 5 8M11 17v6M16 17v6M21 17v6"/></svg></div><div><div class="section-kicker">YOUR LITTLE SELECTION</div><h2 id="basketTitle">Your Basket</h2><p>Keep your favourites together before sending us an enquiry.</p></div></div>
+      <div class="basket-empty" id="basketEmpty">Your basket is waiting for a little something lovely.</div>
+      <div class="basket-items" id="basketItems"></div>
+      <div class="basket-footer"><button class="basket-clear" id="clearBasket" type="button">Clear basket</button><a class="button button-dark basket-enquiry" id="basketWhatsapp" href="#" target="_blank" rel="noopener">Enquire on WhatsApp <span>↗</span></a></div>
+      <p class="basket-footnote">This is an enquiry basket, not a payment checkout. Flauntables will confirm prices and availability with you.</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
