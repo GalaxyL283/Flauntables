@@ -5,6 +5,7 @@
   const cfg = window.FLAUNTABLES_CONFIG || {};
   let supabase = null, products = [], currentFilter = 'All', currentSearch = '', activeProduct = null;
   let adminSession = null, pendingImage = null, editorOriginalImage = '';
+  let basket = [];
   const categories = ['Paper & journals','Pens & highlighters','Washi & stickers','Pouches & bags','Cute accessories','Keychains & charms','Desk accessories','More to adore'];
   const hasSupabaseConfig = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && !String(cfg.SUPABASE_URL).includes('YOUR_') && !String(cfg.SUPABASE_ANON_KEY).includes('YOUR_'));
 
@@ -15,32 +16,37 @@
   function hideOverlay(id) { const el=$(id); if(!el)return; el.classList.remove('open'); el.setAttribute('aria-hidden','true'); if(!document.querySelector('.overlay.open'))document.body.style.overflow=''; }
   function toast(message) { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2600); }
   function setNotice(message) { $('adminNotice').textContent=message || ''; }
+  function instagramButton() {
+    if(!cfg.INSTAGRAM_URL) return '';
+    return '<a class="button social-button instagram-button" target="_blank" rel="noopener" href="' + esc(cfg.INSTAGRAM_URL) + '" aria-label="Open Flauntables on Instagram">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6.5" r="1" class="icon-fill"/></svg>Instagram <span>↗</span></a>';
+  }
+  function whatsappButton(message) {
+    const number=String(cfg.WHATSAPP_NUMBER||'').replace(/\D/g,'');
+    if(!number) return '';
+    const text=message||'Hello Flauntables! I would love to know more about your catalogue.';
+    const url='https://wa.me/'+number+'?text='+encodeURIComponent(text);
+    return '<a class="button social-button whatsapp-button" target="_blank" rel="noopener" href="'+url+'" aria-label="Chat with Flauntables on WhatsApp">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 11.8a8.1 8.1 0 0 1-11.9 7.1L4 20l1.1-4a8.1 8.1 0 1 1 15-4.2Z"/><path d="M9 8.2c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .7.5.9 1.3 1.6 2.2 2.1.3.2.5.2.7-.1l.7-.8c.2-.2.4-.2.7-.1l1.5.7c.3.1.4.3.4.5 0 .3-.2 1.1-.8 1.5-.5.4-1.2.6-1.9.4-1-.2-2.2-.8-3.6-2-1.2-1.1-2-2.4-2.3-3.4-.3-.9 0-1.7.4-2.3Z"/></svg>WhatsApp <span>↗</span></a>';
+  }
   function setContactLinks() {
-    const holder=$('contactActions'); const links=[];
-    if(cfg.INSTAGRAM_URL) links.push(`<a class="button button-dark" target="_blank" rel="noopener" href="${esc(cfg.INSTAGRAM_URL)}">Instagram <span>↗</span></a>`);
-    if(cfg.WHATSAPP_NUMBER) {
-      const number=String(cfg.WHATSAPP_NUMBER).replace(/\D/g,'');
-      if(number) links.push(`<a class="button button-dark" target="_blank" rel="noopener" href="https://wa.me/${number}?text=${encodeURIComponent('Hello Flauntables! I would love to know more about your catalogue.')}">WhatsApp <span>↗</span></a>`);
-    }
+    const holder=$('contactActions');
+    if(!holder) return;
+    const links=[instagramButton(),whatsappButton()].filter(Boolean);
     holder.innerHTML=links.length?links.join(''):'<span class="contact-placeholder">Add your Instagram and WhatsApp details in config.js to activate enquiries.</span>';
   }
   function setGiftStripLinks() {
-    const holder = $('giftStripActions');
-    const phone = $('giftPhone');
-    const links = [];
-    const rawNumber = String(cfg.WHATSAPP_NUMBER || '').replace(/\D/g, '');
-    if (rawNumber) {
-      const localDigits = rawNumber.startsWith('91') ? rawNumber.slice(2) : rawNumber;
-      const formatted = localDigits.length === 10 ? localDigits.replace(/(\d{5})(\d{5})/, '$1 $2') : localDigits;
-      phone.textContent = `WhatsApp: +91 ${formatted}`;
-      links.push(`<a class="button button-dark" href="https://wa.me/${rawNumber}?text=${encodeURIComponent('Hello Flauntables! I would love to enquire about custom gifting.')}" target="_blank" rel="noopener">WhatsApp <span>↗</span></a>`);
-    } else {
-      phone.textContent = 'Message us to plan your custom gift.';
-    }
-    if (cfg.INSTAGRAM_URL) {
-      links.push(`<a class="button button-dark" href="${esc(cfg.INSTAGRAM_URL)}" target="_blank" rel="noopener">Instagram <span>↗</span></a>`);
-    }
-    holder.innerHTML = links.length ? links.join('') : '<span class="contact-placeholder">Add contact details in config.js to activate enquiries.</span>';
+    const holder=$('giftStripActions');
+    const phone=$('giftPhone');
+    if(!holder||!phone) return;
+    const rawNumber=String(cfg.WHATSAPP_NUMBER||'').replace(/\D/g,'');
+    if(rawNumber) {
+      const localDigits=rawNumber.startsWith('91')?rawNumber.slice(2):rawNumber;
+      const formatted=localDigits.length===10?localDigits.replace(/(\d{5})(\d{5})/,'$1 $2'):localDigits;
+      phone.textContent='WhatsApp: +91 '+formatted;
+    } else phone.textContent='Message us to plan your custom gift.';
+    const links=[instagramButton(),whatsappButton('Hello Flauntables! I would love to enquire about custom gifting.')].filter(Boolean);
+    holder.innerHTML=links.length?links.join(''):'<span class="contact-placeholder">Add contact details in config.js to activate enquiries.</span>';
   }
   async function loadProducts() {
     try {
@@ -65,32 +71,103 @@
     });
   }
   function renderProducts() {
-    const list=filteredProducts(); $('catalogueCount').textContent=`${list.length} ${list.length===1?'lovely find':'lovely finds'}`;
     const grid=$('productGrid');
+    if(!grid) return;
+    const list=filteredProducts();
+    const count=$('catalogueCount');
+    if(count) count.textContent=list.length+' '+(list.length===1?'lovely find':'lovely finds');
     if(!list.length){grid.innerHTML='<div class="empty-state">No little finds match that search just yet.</div>';return;}
     grid.innerHTML=list.map(p=>{
       const img=p.image_url || ''; const name=p.name || 'A lovely little find'; const status=p.stock_status||'check';
-      return `<article class="product-card" tabindex="0" role="button" data-product="${esc(p.slug)}" aria-label="View ${esc(name)}">
-        <div class="product-image"><img loading="lazy" src="${esc(img)}" alt="${esc(name)}"><span class="card-view">VIEW THE DETAILS&nbsp; ↗</span></div>
-        <div class="product-meta"><div class="product-category">${esc(p.category||'Flauntables find')}</div><div class="product-name">${esc(name)}</div><div class="product-bottom"><span class="product-price">${esc(money(p.price))}</span><span class="stock-mini ${status==='sold_out'?'sold':''}">${esc(status==='sold_out'?'Sold out':status==='available'?'Available':'Details soon')}</span></div></div>
-      </article>`;
+      return '<article class="product-card" tabindex="0" role="button" data-product="'+esc(p.slug)+'" aria-label="View '+esc(name)+'">' +
+        '<div class="product-image"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(name)+'"><span class="card-view">VIEW THE DETAILS&nbsp; ↗</span></div>' +
+        '<div class="product-meta"><div class="product-category">'+esc(p.category||'Flauntables find')+'</div><div class="product-name">'+esc(name)+'</div><div class="product-bottom"><span class="product-price">'+esc(money(p.price))+'</span><span class="stock-mini '+(status==='sold_out'?'sold':'')+'">'+esc(status==='sold_out'?'Sold out':status==='available'?'Available':'Details soon')+'</span></div></div></article>';
     }).join('');
     grid.querySelectorAll('[data-product]').forEach(card=>{
       const open=()=>openProduct(card.dataset.product);
-      card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+      card.addEventListener('click',open);
+      card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
     });
   }
   function openProduct(slug) {
     const p=products.find(x=>x.slug===slug); if(!p)return; activeProduct=p;
     $('detailImage').src=p.image_url||''; $('detailImage').alt=p.name||'Flauntables product'; $('detailCategory').textContent=p.category||'FLAUNTABLES FIND'; $('detailName').textContent=p.name||'A lovely little find'; $('detailPrice').textContent=money(p.price); $('detailDescription').textContent=p.description||'Product details will be added soon.';
     const status=$('detailStatus');status.textContent=statusLabel(p.stock_status);status.className='detail-status'+(p.stock_status==='sold_out'?' sold':'');
-    const enquiry=$('productEnquiry'); enquiry.href=cfg.WHATSAPP_NUMBER?`https://wa.me/${String(cfg.WHATSAPP_NUMBER).replace(/\D/g,'')}?text=${encodeURIComponent(`Hello Flauntables! I would like to enquire about ${p.name}.`)}`:'#contact';
-    if(cfg.WHATSAPP_NUMBER){enquiry.target='_blank';enquiry.rel='noopener';}else{enquiry.removeAttribute('target');}
     showOverlay('productOverlay');
   }
+  const basketStorageKey='flauntables-basket-v1';
+  function loadBasket() {
+    try {
+      const saved=JSON.parse(localStorage.getItem(basketStorageKey)||'[]');
+      basket=Array.isArray(saved)?saved.filter(x=>x&&typeof x.slug==='string'&&Number(x.quantity)>0):[];
+    } catch(error) { basket=[]; }
+    renderBasket();
+  }
+  function persistBasket() {
+    try { localStorage.setItem(basketStorageKey,JSON.stringify(basket)); }
+    catch(error) { console.warn('Could not save basket:',error); }
+    renderBasket();
+  }
+  function updateBasketCount() {
+    const count=$('basketCount');
+    if(count) count.textContent=String(basket.reduce((sum,item)=>sum+Number(item.quantity||0),0));
+  }
+  function renderBasket() {
+    updateBasketCount();
+    const items=$('basketItems'),empty=$('basketEmpty'),enquiry=$('basketWhatsapp'),clear=$('clearBasket');
+    if(!items||!empty||!enquiry||!clear) return;
+    empty.hidden=basket.length>0;
+    items.innerHTML=basket.map(item=>
+      '<article class="basket-row"><img src="'+esc(item.image_url||'')+'" alt="'+esc(item.name||'Flauntables find')+'">' +
+      '<div class="basket-row-info"><strong>'+esc(item.name||'A lovely little find')+'</strong><span>'+esc(money(item.price))+'</span>' +
+      '<div class="basket-quantity"><button type="button" data-basket-action="decrease" data-basket-slug="'+esc(item.slug)+'" aria-label="Decrease quantity">−</button><span>'+Number(item.quantity)+'</span><button type="button" data-basket-action="increase" data-basket-slug="'+esc(item.slug)+'" aria-label="Increase quantity">+</button></div></div>' +
+      '<button class="basket-remove" type="button" data-basket-action="remove" data-basket-slug="'+esc(item.slug)+'">Remove</button></article>'
+    ).join('');
+    const number=String(cfg.WHATSAPP_NUMBER||'').replace(/\D/g,'');
+    const message=['Hello Flauntables! I would like to enquire about these items:']
+      .concat(basket.map(item=>'• '+item.name+' × '+item.quantity+' — '+money(item.price)+' each'))
+      .concat(['','Please confirm availability, final prices and delivery details. Thank you!']).join('\n');
+    if(number&&basket.length) {
+      enquiry.href='https://wa.me/'+number+'?text='+encodeURIComponent(message);
+      enquiry.classList.remove('is-disabled');enquiry.removeAttribute('aria-disabled');
+    } else {
+      enquiry.href='#';enquiry.classList.add('is-disabled');enquiry.setAttribute('aria-disabled','true');
+    }
+    clear.disabled=basket.length===0;
+  }
+  function addToBasket(product) {
+    if(!product) return;
+    const existing=basket.find(item=>item.slug===product.slug);
+    if(existing) existing.quantity=Number(existing.quantity||1)+1;
+    else basket.push({slug:product.slug,name:product.name,price:product.price,image_url:product.image_url,quantity:1});
+    hideOverlay('productOverlay');
+    persistBasket();
+    showOverlay('basketOverlay');
+  }
+  function initBasket() {
+    const open=$('openBasket');
+    if(open) open.addEventListener('click',()=>{renderBasket();showOverlay('basketOverlay');});
+    const add=$('addToBasketBtn');
+    if(add) add.addEventListener('click',()=>addToBasket(activeProduct));
+    const items=$('basketItems');
+    if(items) items.addEventListener('click',event=>{
+      const button=event.target.closest('[data-basket-action]');
+      if(!button) return;
+      const item=basket.find(entry=>entry.slug===button.dataset.basketSlug);
+      if(!item) return;
+      if(button.dataset.basketAction==='increase') item.quantity=Number(item.quantity)+1;
+      if(button.dataset.basketAction==='decrease') item.quantity=Number(item.quantity)-1;
+      if(button.dataset.basketAction==='remove'||item.quantity<=0) basket=basket.filter(entry=>entry.slug!==item.slug);
+      persistBasket();
+    });
+    const clear=$('clearBasket');
+    if(clear) clear.addEventListener('click',()=>{basket=[];persistBasket();});
+  }
   function initFilters() {
-    $('categoryFilters').addEventListener('click',e=>{const btn=e.target.closest('[data-filter]');if(!btn)return;currentFilter=btn.dataset.filter;$('categoryFilters').querySelectorAll('.filter-chip').forEach(b=>b.classList.toggle('active',b===btn));renderProducts();});
-    $('searchInput').addEventListener('input',e=>{currentSearch=e.target.value.trim().toLowerCase();renderProducts();});
+    const filters=$('categoryFilters'),search=$('searchInput');
+    if(!filters||!search) return;
+    filters.addEventListener('click',e=>{const btn=e.target.closest('[data-filter]');if(!btn)return;currentFilter=btn.dataset.filter;filters.querySelectorAll('.filter-chip').forEach(b=>b.classList.toggle('active',b===btn));renderProducts();});
+    search.addEventListener('input',e=>{currentSearch=e.target.value.trim().toLowerCase();renderProducts();});
   }
   function initNavigation() {
     $('menuToggle').addEventListener('click',()=>{const nav=$('mainNav');const open=nav.classList.toggle('open');$('menuToggle').setAttribute('aria-expanded',String(open));});
@@ -98,8 +175,9 @@
     $('year').textContent=new Date().getFullYear();
   }
   function initOverlayClose() {
-    document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>{const target=el.dataset.close;hideOverlay(target==='product'?'productOverlay':target==='login'?'adminLoginOverlay':target==='admin'?'adminOverlay':'editorOverlay');}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){['productOverlay','adminLoginOverlay','adminOverlay','editorOverlay'].forEach(hideOverlay);}});
+    const overlayMap={product:'productOverlay',basket:'basketOverlay',login:'adminLoginOverlay',admin:'adminOverlay',editor:'editorOverlay'};
+    document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>hideOverlay(overlayMap[el.dataset.close]||'editorOverlay')));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){Object.values(overlayMap).forEach(hideOverlay);}});
   }
   function adminErrorText(error) { return error?.message || 'Something went wrong. Please try again.'; }
   async function isCurrentUserAdmin() {
@@ -184,7 +262,7 @@
   }
   async function boot() {
     if(hasSupabaseConfig && window.supabase?.createClient){supabase=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {data}=await supabase.auth.getSession();adminSession=data.session;}
-    setContactLinks();setGiftStripLinks();initNavigation();initFilters();initOverlayClose();initAdmin();await loadProducts();
+    loadBasket();setContactLinks();setGiftStripLinks();initNavigation();initFilters();initOverlayClose();initBasket();initAdmin();await loadProducts();
   }
   document.addEventListener('DOMContentLoaded',()=>boot().catch(err=>console.error('Flauntables initialisation error',err)));
 })();
