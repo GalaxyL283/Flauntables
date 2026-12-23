@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223h"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script><script defer src="app.js?v=20261223h"></script>
+  <link rel="stylesheet" href="styles.css?v=20261223j"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="app.js?v=20261223j"></script>
 </head>
 <body class="catalogue-page">
   <div class="announcement"><span>✳</span> A little more lovely, one detail at a time <span>✳</span> Curated in Bangalore</div>
@@ -19,6 +19,47 @@
     <a class="header-cta" href="./#gifting">Custom gifting <span>↗</span></a>
     <button class="basket-trigger" id="openBasket" type="button" aria-label="Open Your Basket"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 10h16l-1.5 13h-13L6 10Z"/><path d="M10 10l4-6 4 6M10 14v5M14 14v5M18 14v5"/></svg><span>Your Basket</span><span class="basket-count" id="basketCount">0</span></button>
   </header>
+  <div class="overlay order-guide-overlay" id="orderGuideOverlay" aria-hidden="true">
+    <div class="overlay-scrim" data-close="order-guide"></div>
+    <section class="order-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="orderGuideTitle">
+      <button class="close-button" data-close="order-guide" aria-label="Close order guide">×</button>
+      <div class="order-guide-header">
+        <div class="section-kicker">THE FLAUNTABLES ORDER GUIDE</div>
+        <h2 id="orderGuideTitle">A little order, a <em>lot of lovely.</em></h2>
+        <p>Four simple steps take your favourites from browsing to a personal enquiry.</p>
+      </div>
+      <div class="order-guide-steps">
+        <article class="order-guide-step">
+          <span class="order-guide-step-index">01 / 04</span>
+          <div class="order-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="11"/><path d="m28 28 10 10M15 20h10M20 15v10"/></svg></div>
+          <h3>Browse &amp; choose</h3>
+          <p>Explore the catalogue and open the details of anything you love.</p>
+        </article>
+        <article class="order-guide-step">
+          <span class="order-guide-step-index">02 / 04</span>
+          <div class="order-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 17h32l-3 24H11L8 17Z"/><path d="m17 17 7-10 7 10M24 23v11M18.5 28.5h11"/></svg></div>
+          <h3>Add to your basket</h3>
+          <p>Keep all your selected finds together and adjust quantities whenever you need.</p>
+        </article>
+        <article class="order-guide-step">
+          <span class="order-guide-step-index">03 / 04</span>
+          <div class="order-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="34" rx="4"/><path d="M18 8h12v6H18zM17 23h14M17 29h9M17 35h8"/></svg></div>
+          <h3>Fill in your details</h3>
+          <p>WhatsApp opens with your basket ready. Add your name, delivery area and any notes before sending.</p>
+        </article>
+        <article class="order-guide-step">
+          <span class="order-guide-step-index">04 / 04</span>
+          <div class="order-guide-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 10h34v24H23l-9 7v-7H7z"/><circle cx="25" cy="22" r="7"/><path d="M25 18v4l3 2"/></svg></div>
+          <h3>Receive our reply</h3>
+          <p>We’ll respond within 10 hours of your enquiry with availability, pricing and next steps.</p>
+        </article>
+      </div>
+      <div class="order-guide-footer">
+        <p>Your basket is an enquiry, not a payment checkout. Final prices and availability are confirmed by our team.</p>
+        <button class="button button-dark" id="orderGuideStart" type="button">Explore the catalogue <span>↗</span></button>
+      </div>
+    </section>
+  </div>
   <main>
 <section class="catalogue-section section-wrap" id="catalogue">
       <div class="section-heading"><div><div class="section-kicker">THE FLAUNTABLES EDIT</div><h2>The <em>Catalogue.</em></h2><p>Explore stationery, desk favourites and little gifts worth showing off.</p></div><div class="catalogue-count" id="catalogueCount">59 lovely finds</div></div>
@@ -50,6 +91,7 @@
       <div class="basket-heading"><div class="basket-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22l-2 16H7L5 12Z"/><path d="M11 12l5-8 5 8M11 17v6M16 17v6M21 17v6"/></svg></div><div><div class="section-kicker">YOUR LITTLE SELECTION</div><h2 id="basketTitle">Your Basket</h2><p>Keep your favourites together before sending us an enquiry.</p></div></div>
       <div class="basket-empty" id="basketEmpty">Your basket is waiting for a little something lovely.</div>
       <div class="basket-items" id="basketItems"></div>
+      <div class="basket-summary" id="basketSummary" aria-live="polite" hidden></div>
       <div class="basket-footer"><button class="basket-clear" id="clearBasket" type="button">Clear basket</button><a class="button button-dark basket-enquiry" id="basketWhatsapp" href="#" target="_blank" rel="noopener">Enquire on WhatsApp <span>↗</span></a></div>
       <p class="basket-footnote">This is an enquiry basket, not a payment checkout. Flauntables will confirm prices and availability with you.</p>
     </section>
@@ -76,17 +118,7 @@
       <div class="editor-actions"><button class="outline-button" type="button" data-close="editor">Cancel</button><button class="button button-dark" type="submit">Save product <span>✓</span></button></div><div class="form-message" id="editorMessage" role="status"></div>
     </form>
   </section></div>
-  <div class="overlay" id="basketOverlay" aria-hidden="true">
-    <div class="overlay-scrim" data-close="basket"></div>
-    <section class="basket-dialog" role="dialog" aria-modal="true" aria-labelledby="basketTitle">
-      <button class="close-button" data-close="basket" aria-label="Close basket">×</button>
-      <div class="basket-heading"><div class="basket-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22l-2 16H7L5 12Z"/><path d="M11 12l5-8 5 8M11 17v6M16 17v6M21 17v6"/></svg></div><div><div class="section-kicker">YOUR LITTLE SELECTION</div><h2 id="basketTitle">Your Basket</h2><p>Keep your favourites together before sending us an enquiry.</p></div></div>
-      <div class="basket-empty" id="basketEmpty">Your basket is waiting for a little something lovely.</div>
-      <div class="basket-items" id="basketItems"></div>
-      <div class="basket-footer"><button class="basket-clear" id="clearBasket" type="button">Clear basket</button><a class="button button-dark basket-enquiry" id="basketWhatsapp" href="#" target="_blank" rel="noopener">Enquire on WhatsApp <span>↗</span></a></div>
-      <p class="basket-footnote">This is an enquiry basket, not a payment checkout. Flauntables will confirm prices and availability with you.</p>
-    </section>
-  </div>
+
 
   <div class="toast" id="toast" role="status"></div>
 </body>
