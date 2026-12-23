@@ -261,6 +261,11 @@
     $('editImage').addEventListener('change',e=>{pendingImage=e.target.files?.[0]||null;if(pendingImage){const url=URL.createObjectURL(pendingImage);$('editorPreview').innerHTML=`<img src="${url}" alt="Selected photo">`;}});
   }
   async function boot() {
+    // Canonicalise the homepage so shared links never expose index.html.
+    if (/\/index\.html$/i.test(window.location.pathname)) {
+      const cleanPath = window.location.pathname.replace(/index\.html$/i, '');
+      window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
+    }
     if(hasSupabaseConfig && window.supabase?.createClient){supabase=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {data}=await supabase.auth.getSession();adminSession=data.session;}
     loadBasket();setContactLinks();setGiftStripLinks();initNavigation();initFilters();initOverlayClose();initBasket();initAdmin();await loadProducts();
   }
