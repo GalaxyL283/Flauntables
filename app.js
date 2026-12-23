@@ -28,10 +28,10 @@
     const holder = $('giftStripActions');
     const phone = $('giftPhone');
     const links = [];
-    const rawNumber = String(cfg.WHATSAPP_NUMBER || '').replace(/\\D/g, '');
+    const rawNumber = String(cfg.WHATSAPP_NUMBER || '').replace(/\D/g, '');
     if (rawNumber) {
       const localDigits = rawNumber.startsWith('91') ? rawNumber.slice(2) : rawNumber;
-      const formatted = localDigits.length === 10 ? localDigits.replace(/(\\d{5})(\\d{5})/, '$1 $2') : localDigits;
+      const formatted = localDigits.length === 10 ? localDigits.replace(/(\d{5})(\d{5})/, '$1 $2') : localDigits;
       phone.textContent = `WhatsApp: +91 ${formatted}`;
       links.push(`<a class="button button-dark" href="https://wa.me/${rawNumber}?text=${encodeURIComponent('Hello Flauntables! I would love to enquire about custom gifting.')}" target="_blank" rel="noopener">WhatsApp <span>↗</span></a>`);
     } else {
