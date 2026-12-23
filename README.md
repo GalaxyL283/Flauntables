@@ -6,7 +6,7 @@ A responsive storefront for Flauntables, the Bangalore-based stationery and thou
 
 - White, minimal storefront with the supplied Flauntables logo used as provided.
 - Welcome introduction, custom gifting section, contact area and responsive mobile navigation.
-- All **59 product photographs** from `Stationery Catalogue -1-001.zip`, copied into `assets/catalogue/`.
+- All **59 product photographs** from `Stationery Catalogue -1-001.zip`, copied into ``.
 - Search and category filters for the catalogue.
 - Click any product to open a large detail overlay with image, category, editable price, 2–3 line description and availability status.
 - Discreet Admin access in the footer. Customers do **not** need an account or login to browse.
